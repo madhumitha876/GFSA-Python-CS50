@@ -1,8 +1,8 @@
-# GFSA Python / CS50P
+# GFSA – Global Food Sharing & Analytics
 
 **Author:** L. Madhumitha
 
-GFSA (Global Food Sharing & Analytics) is a Python Flask migration of the original Next.js GFSA prototype. The original `studio-main` project is not modified.
+GFSA (Global Food Sharing & Analytics) is a Python-based food redistribution platform developed using Flask. It connects food providers with people and organizations in need, helping reduce food waste and improve food accessibility through technology.
 
 ## Video Demo
 
