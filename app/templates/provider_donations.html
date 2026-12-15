@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Donations - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+    <section class="form-card wide-card">
+        <h1>My Donations</h1>
+        <div class="recipient-list">
+            {% for donation in donations %}
+            <article class="recipient-card">
+                <div>
+                    <span class="status-pill">{{ donation.status }}</span>
+                    <h2>{{ donation.food_type }}</h2>
+                    <p>{{ donation.quantity }} · {{ donation.location }}</p>
+                    <a class="text-link" href="{{ url_for('donations.tracking', donation_id=donation.id) }}">View tracking</a>
+                </div>
+            </article>
+            {% else %}
+            <p class="muted">You have not submitted a donation yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

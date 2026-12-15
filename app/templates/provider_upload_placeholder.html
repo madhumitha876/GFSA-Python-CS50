@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Upload Food - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+    <section class="dashboard-card">
+        <h1>Upload Food</h1>
+        <p>Food donation uploads are scheduled for the next migration phase.</p>
+        <a class="primary-button" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Listing Confirmed - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="form-card confirmation-card">
+        <div class="confirmation-icon">✓</div>
+        <h1>Your food is listed</h1>
+        <p class="muted">It is available for redistribution after the current approval estimate.</p>
+
+        <div class="detail-grid">
+            <div><span>Food type</span><strong>{{ donation.food_type }}</strong></div>
+            <div><span>Quantity</span><strong>{{ donation.quantity }}</strong></div>
+            <div><span>Pickup time</span><strong>{{ donation.pickup_time }}</strong></div>
+            <div><span>Expiry</span><strong>{{ donation.expiry_duration }}</strong></div>
+            <div class="detail-full"><span>Location</span><strong>{{ donation.location }}</strong></div>
+        </div>
+
+        <div class="action-row">
+            <a class="primary-button" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+            <form method="post" action="{{ url_for('donations.cancel', donation_id=donation.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="secondary-button">Cancel listing</button>
+            </form>
+        </div>
+    </section>
+</main>
+{% endblock %}

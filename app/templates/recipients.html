@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Find Recipients - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+
+    <section class="form-card wide-card">
+        <h1>Find Recipients</h1>
+        <p class="muted">Search organizations that can receive food donations.</p>
+        <form method="get" class="filter-grid">
+            <input name="q" type="search" value="{{ filters.q }}" placeholder="Name or address">
+            <select name="status">
+                <option value="">All availability</option>
+                {% for status in statuses %}
+                    <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+                {% endfor %}
+            </select>
+            <input name="capacity" type="search" value="{{ filters.capacity }}" placeholder="Capacity">
+            <button type="submit" class="primary-button">Search</button>
+        </form>
+
+        <p class="muted">{{ recipients|length }} recipient location(s) found</p>
+        <div class="recipient-list">
+            {% for recipient in recipients %}
+            <article class="recipient-card">
+                <div>
+                    <span class="status-pill {{ recipient.status|lower|replace(' ', '-') }}">{{ recipient.status }}</span>
+                    <h2>{{ recipient.name }}</h2>
+                    <p>{{ recipient.address }}</p>
+                    <p class="muted">{{ recipient.distance }} · {{ recipient.capacity }}</p>
+                </div>
+            </article>
+            {% else %}
+            <p class="muted">No recipients match your search.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

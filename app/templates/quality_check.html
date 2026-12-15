@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}AI Quality Check - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="form-card">
+        <h1>AI Quality Estimate</h1>
+        <div class="estimate-grid">
+            <img class="donation-image" src="{{ url_for('donations.uploaded_image', filename=donation.images[0].image_path.rsplit('\\', 1)[-1].rsplit('/', 1)[-1]) }}" alt="Uploaded food">
+            <div>
+                <span class="quality-result">{{ donation.quality_assessment.quality_assessment }}</span>
+                <div class="confidence">{{ "%.0f"|format(donation.quality_assessment.confidence_percentage) }}% confidence</div>
+                <p><strong>Responsible person:</strong> {{ donation.quality_assessment.responsible_person_info }}</p>
+                <p><strong>Food:</strong> {{ donation.food_type }}</p>
+                <p><strong>Quantity:</strong> {{ donation.quantity }}</p>
+                <p><strong>Expires:</strong> {{ donation.expiry_duration }}</p>
+            </div>
+        </div>
+
+        <div class="safety-warning">
+            This result is an AI-assisted estimate, not a food-safety guarantee. Final approval requires human review.
+            {% if not donation.quality_assessment.gfsa_approval %}
+            Listing is not approved from this assessment.
+            {% endif %}
+        </div>
+
+        {% if donation.quality_assessment.gfsa_approval %}
+        <form method="post" action="{{ url_for('donations.confirm', donation_id=donation.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="primary-button">Proceed to listing</button>
+        </form>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Feedback - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('donations.tracking', donation_id=donation.id) }}">Tracking</a>
+    </header>
+    <section class="form-card">
+        <h1>Donation Feedback</h1>
+        <p class="muted">{{ donation.food_type }} · {{ donation.quantity }}</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if not existing %}
+        <form method="post" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="rating">Rating</label>
+            <select id="rating" name="rating" required>
+                <option value="">Choose a rating</option>
+                {% for rating in range(1, 6) %}
+                <option value="{{ rating }}">{{ rating }} star{% if rating != 1 %}s{% endif %}</option>
+                {% endfor %}
+            </select>
+            <label for="comments">Comments</label>
+            <textarea id="comments" name="comments" maxlength="1000" rows="5" placeholder="Share your experience"></textarea>
+            <button type="submit" class="primary-button">Submit feedback</button>
+        </form>
+        {% endif %}
+
+        <div class="feedback-list">
+            <h2>Recent feedback</h2>
+            {% for item in feedback_list %}
+            <article>
+                <strong>{{ item.rating }}/5 · {{ item.user.full_name }}</strong>
+                <p>{{ item.comments or "No comments" }}</p>
+            </article>
+            {% else %}
+            <p class="muted">No feedback has been submitted yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

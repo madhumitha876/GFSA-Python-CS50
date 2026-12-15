@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Track Donation - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+    <section class="form-card wide-card">
+        <h1>Track Donation #{{ donation.id }}</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="tracking-summary">
+            <span class="status-pill">{{ donation.status }}</span>
+            <h2>{{ donation.food_type }}</h2>
+            <p>{{ donation.quantity }} · {{ donation.location }}</p>
+            <p class="muted">Pickup: {{ donation.pickup_time }} · Expiry: {{ donation.expiry_duration }}</p>
+        </div>
+
+        <div class="tracking-steps">
+            {% set stages = ["Available", "Requested", "Accepted", "Picked Up", "Delivered"] %}
+            {% for stage in stages %}
+                <div class="tracking-step {% if stage == donation.status %}active{% endif %}">
+                    <span>{{ loop.index }}</span>
+                    <strong>{{ stage }}</strong>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="status-history">
+            <h2>Status History</h2>
+            {% for item in history %}
+            <div>
+                <strong>{{ item.status }}</strong>
+                <span>{{ item.changed_at.strftime("%Y-%m-%d %H:%M") }}</span>
+            </div>
+            {% else %}
+            <p class="muted">No status changes recorded.</p>
+            {% endfor %}
+        </div>
+
+        {% if current_user.role == "provider" and donation.provider_id == current_user.id %}
+        <div class="action-row tracking-actions">
+            {% if donation.status == "Requested" %}
+            <form method="post" action="{{ url_for('donations.update_status', donation_id=donation.id, status='Accepted') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="primary-button">Accept request</button>
+            </form>
+            {% elif donation.status == "Accepted" %}
+            <form method="post" action="{{ url_for('donations.update_status', donation_id=donation.id, status='Picked Up') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="primary-button">Mark picked up</button>
+            </form>
+            {% elif donation.status == "Picked Up" %}
+            <form method="post" action="{{ url_for('donations.update_status', donation_id=donation.id, status='Delivered') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="primary-button">Mark delivered</button>
+            </form>
+            {% endif %}
+            {% if donation.status not in ["Delivered", "Cancelled"] %}
+            <form method="post" action="{{ url_for('donations.update_status', donation_id=donation.id, status='Cancelled') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary-button">Cancel donation</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+        {% if donation.status == "Delivered" %}
+        <div class="action-row tracking-actions">
+            <a class="primary-button" href="{{ url_for('final_features.feedback', donation_id=donation.id) }}">Submit feedback</a>
+        </div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

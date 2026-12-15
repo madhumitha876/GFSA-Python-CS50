@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Upload Food - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+    <section class="form-card">
+        <h1>Upload Food</h1>
+        <p class="muted">Share surplus food with your community.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="post" enctype="multipart/form-data" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="food_image">Food photo</label>
+            <input id="food_image" name="food_image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+
+            <label for="food_type">Food type</label>
+            <input id="food_type" name="food_type" type="text" required value="{{ form.get('food_type', '') }}" placeholder="Paneer Vegetable Pulav">
+
+            <label for="quantity">Quantity</label>
+            <input id="quantity" name="quantity" type="text" required value="{{ form.get('quantity', '') }}" placeholder="15 kg or 20 meals">
+
+            <label for="pickup_time">Pickup time</label>
+            <input id="pickup_time" name="pickup_time" type="text" required value="{{ form.get('pickup_time', '') }}" placeholder="Today, 4:00 PM - 5:00 PM">
+
+            <label for="expiry_duration">Expiry duration</label>
+            <input id="expiry_duration" name="expiry_duration" type="text" required value="{{ form.get('expiry_duration', '') }}" placeholder="6 hours">
+
+            <label for="location">Pickup location</label>
+            <input id="location" name="location" type="text" required value="{{ form.get('location', '') }}" placeholder="123 Main Street, Chennai">
+
+            <label for="additional_notes">Additional notes</label>
+            <textarea id="additional_notes" name="additional_notes" rows="4" placeholder="Refrigeration or allergy information">{{ form.get('additional_notes', '') }}</textarea>
+
+            <button type="submit" class="primary-button">Submit for AI check</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

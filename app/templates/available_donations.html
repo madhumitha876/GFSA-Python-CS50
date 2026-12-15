@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Available Donations - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+    <section class="form-card wide-card">
+        <h1>Available Donations</h1>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        <div class="recipient-list">
+            {% for donation in donations %}
+            <article class="recipient-card donation-card">
+                {% if donation.images %}
+                <img src="{{ url_for('donations.uploaded_image', filename=donation.images[0].image_path.rsplit('\\', 1)[-1].rsplit('/', 1)[-1]) }}" alt="{{ donation.food_type }}">
+                {% endif %}
+                <div>
+                    <span class="status-pill available">Available</span>
+                    <h2>{{ donation.food_type }}</h2>
+                    <p>{{ donation.quantity }} · {{ donation.location }}</p>
+                    <p class="muted">Pickup: {{ donation.pickup_time }} · Expires: {{ donation.expiry_duration }}</p>
+                    <form method="post" action="{{ url_for('donations.request_donation', donation_id=donation.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="primary-button">Request donation</button>
+                    </form>
+                </div>
+            </article>
+            {% else %}
+            <p class="muted">No donations are currently available.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

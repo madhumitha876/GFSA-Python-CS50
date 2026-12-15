@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Notifications - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+    <section class="form-card wide-card">
+        <div class="notification-heading">
+            <h1>Notifications</h1>
+            <form method="post" action="{{ url_for('final_features.mark_all_notifications_read') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="secondary-button">Mark all read</button>
+            </form>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        <div class="notification-list">
+            {% for notification in notifications %}
+            <article class="{% if not notification.is_read %}unread{% endif %}">
+                <div>
+                    <strong>{{ notification.title }}</strong>
+                    <p>{{ notification.message }}</p>
+                    <span>{{ notification.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+                </div>
+                {% if not notification.is_read %}
+                <form method="post" action="{{ url_for('final_features.mark_notification_read', notification_id=notification.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="text-button">Mark read</button>
+                </form>
+                {% endif %}
+            </article>
+            {% else %}
+            <p class="muted">You have no notifications.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

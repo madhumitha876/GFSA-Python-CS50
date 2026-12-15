@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Analytics - GFSA{% endblock %}
+{% block body %}
+<main class="app-shell">
+    <header class="app-header">
+        <a class="auth-brand" href="{{ url_for('dashboard') }}">GFSA</a>
+        <a class="logout-button" href="{{ url_for('dashboard') }}">Dashboard</a>
+    </header>
+    <section class="form-card wide-card">
+        <h1>GFSA Impact Analytics</h1>
+        <p class="muted">Calculated from actual SQLite donation records.</p>
+
+        <div class="stats-grid">
+            <article><span>Total donations</span><strong>{{ analytics.total_donations }}</strong></article>
+            <article><span>Quantity shared</span><strong>{{ "%.1f"|format(analytics.quantity_total) }}</strong></article>
+            <article><span>Successful deliveries</span><strong>{{ analytics.successful_deliveries }}</strong></article>
+            <article><span>Active providers</span><strong>{{ analytics.active_providers }}</strong></article>
+            <article><span>Active receivers</span><strong>{{ analytics.active_receivers }}</strong></article>
+        </div>
+
+        <canvas id="statusChart" class="status-chart"></canvas>
+    </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const statusData = {{ analytics.status_breakdown|tojson }};
+const ctx = document.getElementById("statusChart");
+new Chart(ctx, {
+    type: "doughnut",
+    data: {
+        labels: Object.keys(statusData),
+        datasets: [{
+            data: Object.values(statusData),
+            backgroundColor: ["#20c997", "#3b82f6", "#eab308", "#a855f7", "#ef4444", "#6b7280"]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { labels: { color: "#fafafa" } }
+        }
+    }
+});
+</script>
+{% endblock %}
