@@ -6,7 +6,7 @@ GFSA (Global Food Sharing & Analytics) is a Python-based food redistribution pla
 
 ## Video Demo
 
-[Watch GFSA – CS50P Final Project Demo](https://youtube.com/shorts/fE8daeCYNFU?si=Nf67lsxvhXhuXfVy)
+[Watch GFSA – CS50P Final Project Demo](https://youtube.com/shorts/TM9UTKXn8g0?si=2ZSwKCPo5Lujiodv)
 
 ## Project Overview
 
